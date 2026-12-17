@@ -1,0 +1,146 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" this:Main.in_InputFolder="C:\Bill-Invoice-Extraction\server\uploads" this:Main.in_OutputJsonFile="C:\Bill-Invoice-Extraction\uipath\Solution\InvoiceExtraction\output\invoice-results.json" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:si="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:upap="clr-namespace:UiPath.PDF.Activities.PDF;assembly=UiPath.PDF.Activities" xmlns:upr="clr-namespace:UiPath.Platform.ResourceHandling;assembly=UiPath.Platform" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_InputFolder" Type="InArgument(x:String)" />
+    <x:Property Name="in_OutputJsonFile" Type="InArgument(x:String)" />
+    <x:Property Name="out_ProcessedCount" Type="OutArgument(x:Int32)" />
+    <x:Property Name="out_OutputJsonFile" Type="OutArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.PDF.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Invoice Extraction Main" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="currentText" />
+      <Variable x:TypeArguments="x:String" Name="invoiceRecordJson" />
+      <Variable x:TypeArguments="x:String" Default="[" Name="jsonBuilder" />
+      <Variable x:TypeArguments="x:Boolean" Default="True" Name="isFirstRecord" />
+      <Variable x:TypeArguments="x:Boolean" Name="needsReview" />
+      <Variable x:TypeArguments="x:Int32" Default="0" Name="filesProcessed" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create JSON output folder" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[System.IO.Path.GetDirectoryName(in_OutputJsonFile)]" />
+    <ui:ForEachFileX DisplayName="Process invoice PDFs" Folder="[in_InputFolder]" sap2010:WorkflowViewState.IdRef="ForEachFileX_1" IncludeSubDirectories="False" OrderBy="NameAscFirst" SkipFolderWithoutPermission="False">
+      <ui:ForEachFileX.Body>
+        <ActivityAction x:TypeArguments="si:FileInfo, x:Int32">
+          <ActivityAction.Argument1>
+            <DelegateInArgument x:TypeArguments="si:FileInfo" Name="CurrentFile" />
+          </ActivityAction.Argument1>
+          <ActivityAction.Argument2>
+            <DelegateInArgument x:TypeArguments="x:Int32" Name="CurrentIndex" />
+          </ActivityAction.Argument2>
+          <Sequence DisplayName="Process current file" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <If Condition="[CurrentFile.Extension.ToLowerInvariant() = &quot;.pdf&quot;]" DisplayName="If current file is a PDF" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Extract and parse invoice" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <ui:ReadPDFText ResourceFile="{x:Null}" DisplayName="Read invoice PDF text" FileName="[CurrentFile.FullName]" sap2010:WorkflowViewState.IdRef="ReadPDFText_1" PreserveFormatting="True" Range="All" Text="[currentText]">
+                    <ui:ReadPDFText.Item>
+                      <upap:ItemArgument x:TypeArguments="upr:IResource" ResourceFile="{x:Null}" FileName="[CurrentFile.FullName]" />
+                    </ui:ReadPDFText.Item>
+                  </ui:ReadPDFText>
+                  <ui:InvokeCode ContinueOnError="{x:Null}" Code="Dim cleanText As String = If(text, &quot;&quot;)&#xA;Dim invoiceNumber As String = &quot;&quot;&#xA;Dim invoiceDate As String = &quot;&quot;&#xA;Dim vendorName As String = &quot;&quot;&#xA;Dim subtotalText As String = &quot;&quot;&#xA;Dim taxText As String = &quot;&quot;&#xA;Dim totalText As String = &quot;&quot;&#xA;Dim match As System.Text.RegularExpressions.Match&#xA;match = System.Text.RegularExpressions.Regex.Match(cleanText, &quot;(?im)^\s*(?:Invoice\s*(?:Number|No\.?|#)|Bill\s*(?:Number|No\.?|#))\s*[:#-]?\s*(?&lt;v&gt;[A-Z0-9][A-Z0-9\/-]*)&quot;)&#xA;If match.Success Then invoiceNumber = match.Groups(&quot;v&quot;).Value.Trim()&#xA;match = System.Text.RegularExpressions.Regex.Match(cleanText, &quot;(?im)^\s*(?:Invoice\s*)?Date\s*[:#-]?\s*(?&lt;v&gt;\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})&quot;)&#xA;If match.Success Then invoiceDate = match.Groups(&quot;v&quot;).Value.Trim()&#xA;match = System.Text.RegularExpressions.Regex.Match(cleanText, &quot;(?im)^\s*(?:Vendor|Supplier|From)\s*[:#-]\s*(?&lt;v&gt;.+)$&quot;)&#xA;If match.Success Then vendorName = match.Groups(&quot;v&quot;).Value.Trim()&#xA;If vendorName = &quot;&quot; Then&#xA;    Dim lines() As String = cleanText.Split(New String() {vbCrLf, vbLf}, System.StringSplitOptions.RemoveEmptyEntries)&#xA;    For Each line As String In lines&#xA;        If Not System.String.IsNullOrWhiteSpace(line) Then&#xA;            vendorName = line.Trim()&#xA;            Exit For&#xA;        End If&#xA;    Next&#xA;End If&#xA;match = System.Text.RegularExpressions.Regex.Match(cleanText, &quot;(?im)^\s*Subtotal\s*[:#-]?\s*[$€]?\s*(?&lt;v&gt;[0-9][0-9,]*(?:\.[0-9]{1,2})?)&quot;)&#xA;If match.Success Then subtotalText = match.Groups(&quot;v&quot;).Value.Trim()&#xA;match = System.Text.RegularExpressions.Regex.Match(cleanText, &quot;(?im)^\s*(?:Tax|VAT|GST)\s*[:#-]?\s*[$€]?\s*(?&lt;v&gt;[0-9][0-9,]*(?:\.[0-9]{1,2})?)&quot;)&#xA;If match.Success Then taxText = match.Groups(&quot;v&quot;).Value.Trim()&#xA;match = System.Text.RegularExpressions.Regex.Match(cleanText, &quot;(?im)^\s*(?:Grand\s*)?Total\s*(?:Due)?\s*[:#-]?\s*[$€]?\s*(?&lt;v&gt;[0-9][0-9,]*(?:\.[0-9]{1,2})?)&quot;)&#xA;If match.Success Then totalText = match.Groups(&quot;v&quot;).Value.Trim()&#xA;Dim quote As String = Convert.ToChar(34).ToString()&#xA;Dim escapeJson As System.Func(Of String, String) = Function(value As String)&#xA;    If value Is Nothing Then Return &quot;&quot;&#xA;    Return value.Replace(&quot;\&quot;, &quot;\&quot;).Replace(quote, &quot;\&quot; &amp; quote).Replace(vbCr, &quot;\r&quot;).Replace(vbLf, &quot;\n&quot;).Replace(vbTab, &quot;\t&quot;)&#xA;End Function&#xA;Dim amountToJson As System.Func(Of String, String) = Function(value As String)&#xA;    Dim number As Double&#xA;    If Double.TryParse(If(value, &quot;&quot;).Replace(&quot;,&quot;, &quot;&quot;).Trim(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, number) Then&#xA;        Return number.ToString(&quot;0.##&quot;, System.Globalization.CultureInfo.InvariantCulture)&#xA;    End If&#xA;    Return &quot;null&quot;&#xA;End Function&#xA;needsReview = System.String.IsNullOrWhiteSpace(invoiceNumber) OrElse System.String.IsNullOrWhiteSpace(invoiceDate) OrElse System.String.IsNullOrWhiteSpace(vendorName) OrElse System.String.IsNullOrWhiteSpace(totalText)&#xA;Dim statusValue As String = If(needsReview, &quot;Needs Review&quot;, &quot;Processed&quot;)&#xA;recordJson = &quot;{&quot; &amp; quote &amp; &quot;invoice_number&quot; &amp; quote &amp; &quot;:&quot; &amp; quote &amp; escapeJson(invoiceNumber) &amp; quote &amp; &quot;,&quot; &amp; quote &amp; &quot;invoice_date&quot; &amp; quote &amp; &quot;:&quot; &amp; quote &amp; escapeJson(invoiceDate) &amp; quote &amp; &quot;,&quot; &amp; quote &amp; &quot;vendor_name&quot; &amp; quote &amp; &quot;:&quot; &amp; quote &amp; escapeJson(vendorName) &amp; quote &amp; &quot;,&quot; &amp; quote &amp; &quot;items&quot; &amp; quote &amp; &quot;:[ ],&quot; &amp; quote &amp; &quot;subtotal&quot; &amp; quote &amp; &quot;:&quot; &amp; amountToJson(subtotalText) &amp; &quot;,&quot; &amp; quote &amp; &quot;tax_amount&quot; &amp; quote &amp; &quot;:&quot; &amp; amountToJson(taxText) &amp; &quot;,&quot; &amp; quote &amp; &quot;total_amount&quot; &amp; quote &amp; &quot;:&quot; &amp; amountToJson(totalText) &amp; &quot;,&quot; &amp; quote &amp; &quot;file_name&quot; &amp; quote &amp; &quot;:&quot; &amp; quote &amp; escapeJson(fileName) &amp; quote &amp; &quot;,&quot; &amp; quote &amp; &quot;file_path&quot; &amp; quote &amp; &quot;:&quot; &amp; quote &amp; escapeJson(filePath) &amp; quote &amp; &quot;,&quot; &amp; quote &amp; &quot;raw_ocr_text&quot; &amp; quote &amp; &quot;:&quot; &amp; quote &amp; escapeJson(cleanText) &amp; quote &amp; &quot;,&quot; &amp; quote &amp; &quot;status&quot; &amp; quote &amp; &quot;:&quot; &amp; quote &amp; statusValue &amp; quote &amp; &quot;,&quot; &amp; quote &amp; &quot;needs_review&quot; &amp; quote &amp; &quot;:&quot; &amp; needsReview.ToString().ToLowerInvariant() &amp; &quot;}&quot;&#xA;                      " DisplayName="Parse invoice fields" sap2010:WorkflowViewState.IdRef="InvokeCode_1">
+                    <ui:InvokeCode.Arguments>
+                      <InArgument x:TypeArguments="x:String" x:Key="text">[currentText]</InArgument>
+                      <InArgument x:TypeArguments="x:String" x:Key="fileName">[CurrentFile.Name]</InArgument>
+                      <InArgument x:TypeArguments="x:String" x:Key="filePath">[CurrentFile.FullName]</InArgument>
+                      <OutArgument x:TypeArguments="x:String" x:Key="recordJson">[invoiceRecordJson]</OutArgument>
+                      <OutArgument x:TypeArguments="x:Boolean" x:Key="needsReview">[needsReview]</OutArgument>
+                    </ui:InvokeCode.Arguments>
+                  </ui:InvokeCode>
+                  <Assign DisplayName="Append invoice record to JSON" sap2010:WorkflowViewState.IdRef="Assign_1">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[jsonBuilder]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[jsonBuilder &amp; If(isFirstRecord, "", ",") &amp; invoiceRecordJson]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Mark record as added" sap2010:WorkflowViewState.IdRef="Assign_2">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:Boolean">[isFirstRecord]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:Boolean">[False]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Count processed invoice" sap2010:WorkflowViewState.IdRef="Assign_3">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:Int32">[filesProcessed]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:Int32">[filesProcessed + 1]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEachFileX.Body>
+    </ui:ForEachFileX>
+    <Assign DisplayName="Close JSON array" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[jsonBuilder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[jsonBuilder &amp; "]"]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:WriteTextFile File="{x:Null}" Output="{x:Null}" DisplayName="Write invoice results JSON" FileName="[in_OutputJsonFile]" sap2010:WorkflowViewState.IdRef="WriteTextFile_1" Text="[jsonBuilder]" />
+    <Assign DisplayName="Return processed count" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[out_ProcessedCount]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[filesProcessed]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Return output path" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_OutputJsonFile]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[in_OutputJsonFile]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log extraction summary" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[$&quot;Processed {filesProcessed} PDF invoice(s); JSON saved to {in_OutputJsonFile}&quot;]" />
+  </Sequence>
+</Activity>

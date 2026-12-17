@@ -1,0 +1,252 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" this:Main.in_InputFolder="C:\Bill-Invoice-Extraction\server\uploads" this:Main.in_OutputJsonFile="C:\Bill-Invoice-Extraction\uipath\Solution\InvoiceExtraction\output\invoice-results.json" this:Main.in_PdfFilePath="" this:Main.in_ApiBaseUrl="http://127.0.0.1:5000" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:si="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Drawing;assembly=System.Drawing.Common" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:ocr="http://schemas.uipath.com/workflow/activities/ocr" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_InputFolder" Type="InArgument(x:String)" />
+    <x:Property Name="in_PdfFilePath" Type="InArgument(x:String)" />
+    <x:Property Name="in_ApiBaseUrl" Type="InArgument(x:String)" />
+    <x:Property Name="in_OutputJsonFile" Type="InArgument(x:String)" />
+    <x:Property Name="out_ProcessedCount" Type="OutArgument(x:Int32)" />
+    <x:Property Name="out_OutputJsonFile" Type="OutArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net.Http</x:String>
+      <x:String>System.Text</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>System.Net.Http</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.PDF.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.OCR.Activities</AssemblyReference>
+      <AssemblyReference>System.Drawing.Common</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Invoice Extraction Main" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="pdfFolder" />
+      <Variable x:TypeArguments="x:String" Name="pdfFilter" />
+      <Variable x:TypeArguments="x:String" Name="currentText" />
+      <Variable x:TypeArguments="x:String" Name="extractionMethod" />
+      <Variable x:TypeArguments="x:String" Name="invoiceRecordJson" />
+      <Variable x:TypeArguments="x:String" Default="[" Name="jsonBuilder" />
+      <Variable x:TypeArguments="x:Boolean" Default="True" Name="isFirstRecord" />
+      <Variable x:TypeArguments="x:Int32" Default="0" Name="filesProcessed" />
+      <Variable x:TypeArguments="x:Int32" Default="0" Name="failedFiles" />
+      <Variable x:TypeArguments="x:Boolean" Name="duplicateExists" />
+      <Variable x:TypeArguments="x:Boolean" Name="postSucceeded" />
+      <Variable x:TypeArguments="x:Int32" Name="apiStatusCode" />
+      <Variable x:TypeArguments="x:String" Name="apiResponse" />
+    </Sequence.Variables>
+    <Assign DisplayName="Choose PDF input folder" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[pdfFolder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(in_PdfFilePath), in_InputFolder, System.IO.Path.GetDirectoryName(in_PdfFilePath))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Choose PDF file filter" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[pdfFilter]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(in_PdfFilePath), "*.pdf", System.IO.Path.GetFileName(in_PdfFilePath))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:CreateDirectory ContinueOnError="False" Output="{x:Null}" DisplayName="Create local JSON output folder" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[System.IO.Path.GetDirectoryName(in_OutputJsonFile)]" />
+    <ui:ForEachFileX DisplayName="Process selected invoice PDF files" Folder="[pdfFolder]" Filter="[pdfFilter]" sap2010:WorkflowViewState.IdRef="ForEachFileX_1" IncludeSubDirectories="False" OrderBy="NameAscFirst" SkipFolderWithoutPermission="False">
+      <ui:ForEachFileX.Body>
+        <ActivityAction x:TypeArguments="si:FileInfo, x:Int32">
+          <ActivityAction.Argument1>
+            <DelegateInArgument x:TypeArguments="si:FileInfo" Name="CurrentFile" />
+          </ActivityAction.Argument1>
+          <ActivityAction.Argument2>
+            <DelegateInArgument x:TypeArguments="x:Int32" Name="CurrentIndex" />
+          </ActivityAction.Argument2>
+          <Sequence DisplayName="Process current invoice file" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <If Condition="[CurrentFile.Extension.ToLowerInvariant() = &quot;.pdf&quot; AndAlso (String.IsNullOrWhiteSpace(in_PdfFilePath) OrElse CurrentFile.FullName.Equals(in_PdfFilePath, StringComparison.OrdinalIgnoreCase))]" DisplayName="If current file is the requested PDF" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Extract validate and send invoice" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <TryCatch DisplayName="Handle one invoice transaction" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+                    <TryCatch.Try>
+                      <Sequence DisplayName="Extract and post invoice" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                        <Assign DisplayName="Reset extracted PDF text" sap2010:WorkflowViewState.IdRef="Assign_3">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[currentText]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                        <Assign DisplayName="Set initial extraction method" sap2010:WorkflowViewState.IdRef="Assign_4">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[extractionMethod]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">["PDF Text"]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                        <ui:ReadPDFText DisplayName="Read native PDF text" FileName="[CurrentFile.FullName]" sap2010:WorkflowViewState.IdRef="ReadPDFText_1" PreserveFormatting="True" Range="All" Text="[currentText]" />
+                        <If Condition="[String.IsNullOrWhiteSpace(currentText)]" DisplayName="If native text is unavailable use OCR" sap2010:WorkflowViewState.IdRef="If_2">
+                          <If.Then>
+                            <Sequence DisplayName="OCR scanned PDF" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                              <Assign DisplayName="Mark OCR extraction method" sap2010:WorkflowViewState.IdRef="Assign_5">
+                                <Assign.To>
+                                  <OutArgument x:TypeArguments="x:String">[extractionMethod]</OutArgument>
+                                </Assign.To>
+                                <Assign.Value>
+                                  <InArgument x:TypeArguments="x:String">["OCR"]</InArgument>
+                                </Assign.Value>
+                              </Assign>
+                              <ui:ReadPDFWithOCR DisplayName="Read scanned PDF with OCR" FileName="[CurrentFile.FullName]" Range="All" DegreeOfParallelism="-1" ImageDpi="Medium" Text="[currentText]" sap2010:WorkflowViewState.IdRef="ReadPDFWithOCR_1">
+                                <ui:ReadPDFWithOCR.OCREngine>
+                                  <ActivityFunc x:TypeArguments="sd:Image, scg:IEnumerable(scg:KeyValuePair(sd:Rectangle, x:String))">
+                                    <ActivityFunc.Argument>
+                                      <DelegateInArgument x:TypeArguments="sd:Image" Name="Image" />
+                                    </ActivityFunc.Argument>
+                                    <ocr:UiPathDocumentOCR DisplayName="OCR invoice page with Document OCR" Image="[Image]" Timeout="100000" sap2010:WorkflowViewState.IdRef="UiPathDocumentOCR_1" />
+                                  </ActivityFunc>
+                                </ui:ReadPDFWithOCR.OCREngine>
+                              </ui:ReadPDFWithOCR>
+                            </Sequence>
+                          </If.Then>
+                        </If>
+                        <ui:InvokeCode DisplayName="Extract and validate invoice fields" Language="VBNet" sap2010:WorkflowViewState.IdRef="InvokeCode_1" Code="Dim cleanText As String = If(text, String.Empty).Replace(vbCrLf, vbLf).Replace(vbCr, vbLf)&#xA;Dim lines() As String = cleanText.Split(New String() {vbLf}, StringSplitOptions.RemoveEmptyEntries)&#xA;Dim firstValue As Func(Of String, String) = Function(pattern As String)&#xA;    Dim found As Match = Regex.Match(cleanText, pattern, RegexOptions.IgnoreCase Or RegexOptions.Multiline)&#xA;    If found.Success Then Return found.Groups(&quot;v&quot;).Value.Trim()&#xA;    Return String.Empty&#xA;End Function&#xA;Dim invoiceNumber As String = firstValue(&quot;^\s*(?:Invoice\s*(?:Number|No\s*|#)|Bill\s*(?:Number|No\s*|#)|Inv\s*#)\s*[:#-]?\s*(?&lt;v&gt;[A-Z0-9][A-Z0-9\/-]*)&quot;)&#xA;Dim invoiceDate As String = firstValue(&quot;^\s*(?:Invoice\s+Date|Date\s+of\s+Issue|Date)\s*[:#-]?\s*(?&lt;v&gt;\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})&quot;)&#xA;Dim vendorName As String = firstValue(&quot;^\s*(?:Vendor|Supplier|Seller|From|Billed\s*From)\s*[:#-]\s*(?&lt;v&gt;[^\r\n]+)&quot;)&#xA;If String.IsNullOrWhiteSpace(vendorName) Then&#xA;    For Each openingLine As String In lines&#xA;        Dim candidate As String = openingLine.Trim()&#xA;        If Not String.IsNullOrWhiteSpace(candidate) AndAlso Not Regex.IsMatch(candidate, &quot;^(?:Invoice|Bill|Date|Due\s+Date|Customer|Client|Vendor|Supplier|From|To|Subtotal|Tax|GST|VAT|Total|Description|Item|Qty|Quantity)\b&quot;, RegexOptions.IgnoreCase) Then&#xA;            vendorName = candidate&#xA;            Exit For&#xA;        End If&#xA;    Next&#xA;End If&#xA;Dim customerName As String = String.Empty&#xA;Dim billToBlockMatch As Match = Regex.Match(cleanText, &quot;\b(?:Bill\s+To|Billed\s+To)\b\s*[:#-]?\s*(?&lt;section&gt;.*?)(?=\bDue\s+Date\b|\bInvoice\s+Date\b|\bShip\s+To\b|\bSubtotal\b|\bTax\b|\bGST\b|\bVAT\b|\bTotal\b|$)&quot;, RegexOptions.IgnoreCase Or RegexOptions.Singleline)&#xA;If billToBlockMatch.Success Then&#xA;    For Each customerLine As String In billToBlockMatch.Groups(&quot;section&quot;).Value.Split(New String() {vbLf}, StringSplitOptions.RemoveEmptyEntries)&#xA;        Dim candidateCustomer As String = customerLine.Trim()&#xA;        If Not String.IsNullOrWhiteSpace(candidateCustomer) Then&#xA;            customerName = candidateCustomer&#xA;            Exit For&#xA;        End If&#xA;    Next&#xA;End If&#xA;Dim subtotalText As String = firstValue(&quot;^\s*Subtotal\s*[:#-]?\s*[$€£]?\s*(?&lt;v&gt;-?\d[\d,]*(?:\.\d{1,2})?)&quot;)&#xA;Dim taxText As String = firstValue(&quot;^\s*(?:Tax|Tax\s*Amount|VAT|GST)(?:\s*\([^)]*\))?\s*[:#-]?\s*[$€£]?\s*(?&lt;v&gt;-?\d[\d,]*(?:\.\d{1,2})?)&quot;)&#xA;Dim totalText As String = firstValue(&quot;^\s*(?:(?:Grand\s*)?Total|Total\s*(?:Due|Amount)|Amount\s*Due|Balance\s*Due)\s*[:#-]?\s*[$€£]?\s*(?&lt;v&gt;-?\d[\d,]*(?:\.\d{1,2})?)&quot;)&#xA;Dim parseNumber As Func(Of String, Nullable(Of Double)) = Function(value As String)&#xA;    Dim cleaned As String = Regex.Replace(If(value, String.Empty), &quot;[^0-9,.-]&quot;, String.Empty).Replace(&quot;,&quot;, String.Empty).Trim()&#xA;    Dim number As Double&#xA;    If Double.TryParse(cleaned, NumberStyles.Any, CultureInfo.InvariantCulture, number) Then Return New Nullable(Of Double)(number)&#xA;    Return Nothing&#xA;End Function&#xA;Dim subtotal As Nullable(Of Double) = parseNumber(subtotalText)&#xA;Dim taxAmount As Nullable(Of Double) = parseNumber(taxText)&#xA;Dim totalAmount As Nullable(Of Double) = parseNumber(totalText)&#xA;Dim items As New JArray()&#xA;Dim readingItems As Boolean = False&#xA;Dim itemPattern As String = &quot;^\s*(?&lt;name&gt;.+?)\s+(?&lt;qty&gt;\d+(?:\.\d+)?)\s+(?&lt;unit&gt;-?[$€£]?\d[\d,]*(?:\.\d{1,2})?)\s+(?&lt;amount&gt;-?[$€£]?\d[\d,]*(?:\.\d{1,2})?)\s*$&quot;&#xA;For Each rawLine As String In lines&#xA;    Dim line As String = rawLine.Trim()&#xA;    If String.IsNullOrWhiteSpace(line) Then Continue For&#xA;    If Regex.IsMatch(line, &quot;^(?:description|item(?:\s+name)?|product|service|details)&quot;, RegexOptions.IgnoreCase) AndAlso Regex.IsMatch(line, &quot;(qty|quantity|unit|price|amount|total)&quot;, RegexOptions.IgnoreCase) Then&#xA;        readingItems = True&#xA;        Continue For&#xA;    End If&#xA;    If Regex.IsMatch(line, &quot;^(subtotal|tax|vat|gst|grand\s+total|total\s+due|amount\s+due|balance\s+due)&quot;, RegexOptions.IgnoreCase) Then&#xA;        If readingItems Then Exit For&#xA;    End If&#xA;    If Not readingItems Then Continue For&#xA;    Dim itemMatch As Match = Regex.Match(line, itemPattern, RegexOptions.IgnoreCase)&#xA;    If itemMatch.Success Then&#xA;        Dim item As New JObject()&#xA;        item(&quot;item_name&quot;) = itemMatch.Groups(&quot;name&quot;).Value.Trim()&#xA;        Dim quantity As Nullable(Of Double) = parseNumber(itemMatch.Groups(&quot;qty&quot;).Value)&#xA;        Dim unitPrice As Nullable(Of Double) = parseNumber(itemMatch.Groups(&quot;unit&quot;).Value)&#xA;        Dim amount As Nullable(Of Double) = parseNumber(itemMatch.Groups(&quot;amount&quot;).Value)&#xA;        If quantity.HasValue Then item(&quot;quantity&quot;) = quantity.Value Else item(&quot;quantity&quot;) = JValue.CreateNull()&#xA;        If unitPrice.HasValue Then item(&quot;unit_price&quot;) = unitPrice.Value Else item(&quot;unit_price&quot;) = JValue.CreateNull()&#xA;        If amount.HasValue Then item(&quot;amount&quot;) = amount.Value Else item(&quot;amount&quot;) = JValue.CreateNull()&#xA;        items.Add(item)&#xA;    End If&#xA;Next&#xA;Dim reviewReasons As New JArray()&#xA;If String.IsNullOrWhiteSpace(invoiceNumber) Then reviewReasons.Add(&quot;invoice_number&quot;)&#xA;If String.IsNullOrWhiteSpace(invoiceDate) Then reviewReasons.Add(&quot;invoice_date&quot;)&#xA;If String.IsNullOrWhiteSpace(vendorName) Then reviewReasons.Add(&quot;vendor_name&quot;)&#xA;If String.IsNullOrWhiteSpace(customerName) Then reviewReasons.Add(&quot;customer_name&quot;)&#xA;If Not subtotal.HasValue Then reviewReasons.Add(&quot;subtotal&quot;)&#xA;If Not taxAmount.HasValue Then reviewReasons.Add(&quot;tax_amount&quot;)&#xA;If Not totalAmount.HasValue Then reviewReasons.Add(&quot;total_amount&quot;)&#xA;If items.Count = 0 Then reviewReasons.Add(&quot;items&quot;)&#xA;Dim parsedDate As DateTime&#xA;If Not String.IsNullOrWhiteSpace(invoiceDate) AndAlso Not DateTime.TryParse(invoiceDate, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, parsedDate) Then reviewReasons.Add(&quot;invoice_date_uncertain&quot;)&#xA;Dim amountsConsistent As Boolean = False&#xA;If subtotal.HasValue AndAlso taxAmount.HasValue AndAlso totalAmount.HasValue Then&#xA;    amountsConsistent = Math.Abs((subtotal.Value + taxAmount.Value) - totalAmount.Value) &lt;= 0.02&#xA;    If Not amountsConsistent Then reviewReasons.Add(&quot;amounts_consistency&quot;)&#xA;End If&#xA;Dim record As New JObject()&#xA;record(&quot;invoice_number&quot;) = If(String.IsNullOrWhiteSpace(invoiceNumber), String.Empty, invoiceNumber)&#xA;record(&quot;invoice_date&quot;) = If(String.IsNullOrWhiteSpace(invoiceDate), String.Empty, invoiceDate)&#xA;record(&quot;vendor_name&quot;) = If(String.IsNullOrWhiteSpace(vendorName), String.Empty, vendorName)&#xA;If String.IsNullOrWhiteSpace(customerName) Then record(&quot;customer_name&quot;) = JValue.CreateNull() Else record(&quot;customer_name&quot;) = customerName&#xA;record(&quot;items&quot;) = items&#xA;If subtotal.HasValue Then record(&quot;subtotal&quot;) = subtotal.Value Else record(&quot;subtotal&quot;) = JValue.CreateNull()&#xA;If taxAmount.HasValue Then record(&quot;tax_amount&quot;) = taxAmount.Value Else record(&quot;tax_amount&quot;) = JValue.CreateNull()&#xA;If totalAmount.HasValue Then record(&quot;total_amount&quot;) = totalAmount.Value Else record(&quot;total_amount&quot;) = JValue.CreateNull()&#xA;record(&quot;file_name&quot;) = fileName&#xA;record(&quot;file_path&quot;) = filePath&#xA;record(&quot;raw_ocr_text&quot;) = cleanText&#xA;record(&quot;extraction_method&quot;) = sourceType&#xA;record(&quot;review_reasons&quot;) = reviewReasons&#xA;Dim validation As New JObject()&#xA;validation(&quot;amounts_consistent&quot;) = amountsConsistent&#xA;validation(&quot;missing_or_uncertain_fields&quot;) = reviewReasons&#xA;record(&quot;validation&quot;) = validation&#xA;Dim needsReviewValue As Boolean = reviewReasons.Count &gt; 0&#xA;record(&quot;status&quot;) = If(needsReviewValue, &quot;Needs Review&quot;, &quot;Processed&quot;)&#xA;record(&quot;needs_review&quot;) = needsReviewValue&#xA;recordJson = record.ToString(Formatting.None)" ContinueOnError="False">
+                          <ui:InvokeCode.Arguments>
+                            <scg:Dictionary x:TypeArguments="x:String, Argument">
+                              <InArgument x:TypeArguments="x:String" x:Key="text">[currentText]</InArgument>
+                              <InArgument x:TypeArguments="x:String" x:Key="fileName">[CurrentFile.Name]</InArgument>
+                              <InArgument x:TypeArguments="x:String" x:Key="filePath">[CurrentFile.FullName]</InArgument>
+                              <InArgument x:TypeArguments="x:String" x:Key="sourceType">[extractionMethod]</InArgument>
+                              <OutArgument x:TypeArguments="x:String" x:Key="recordJson">[invoiceRecordJson]</OutArgument>
+                            </scg:Dictionary>
+                          </ui:InvokeCode.Arguments>
+                        </ui:InvokeCode>
+                        <ui:InvokeCode DisplayName="Check duplicate and post invoice to Flask" Language="VBNet" sap2010:WorkflowViewState.IdRef="InvokeCode_2" Code="Dim baseUrl As String = If(apiBaseUrl, String.Empty).Trim().TrimEnd(&quot;/&quot;c)&#xA;If String.IsNullOrWhiteSpace(baseUrl) Then Throw New InvalidOperationException(&quot;The Flask API base URL is empty.&quot;)&#xA;Using client As New System.Net.Http.HttpClient()&#xA;    client.Timeout = TimeSpan.FromSeconds(30)&#xA;    Dim listResponse As System.Net.Http.HttpResponseMessage = client.GetAsync(baseUrl &amp; &quot;/invoices&quot;).GetAwaiter().GetResult()&#xA;    Dim listBody As String = listResponse.Content.ReadAsStringAsync().GetAwaiter().GetResult()&#xA;    If Not listResponse.IsSuccessStatusCode Then Throw New InvalidOperationException(&quot;GET /invoices returned HTTP &quot; &amp; CInt(listResponse.StatusCode).ToString() &amp; &quot;.&quot;)&#xA;    Dim existingRoot As JObject = JObject.Parse(listBody)&#xA;    Dim existingInvoices As JArray = TryCast(existingRoot(&quot;invoices&quot;), JArray)&#xA;    Dim existingRecord As JToken = Nothing&#xA;    If existingInvoices IsNot Nothing Then&#xA;        For Each candidate As JToken In existingInvoices&#xA;            If candidate(&quot;file_name&quot;) IsNot Nothing AndAlso String.Equals(candidate(&quot;file_name&quot;).ToString(), fileName, StringComparison.OrdinalIgnoreCase) Then&#xA;                existingRecord = candidate&#xA;                Exit For&#xA;            End If&#xA;        Next&#xA;    End If&#xA;    If existingRecord IsNot Nothing Then&#xA;        duplicate = True&#xA;        succeeded = True&#xA;        statusCode = CInt(listResponse.StatusCode)&#xA;        responseBody = existingRecord.ToString(Formatting.None)&#xA;    Else&#xA;        Dim requestContent As New System.Net.Http.StringContent(recordJson, System.Text.Encoding.UTF8, &quot;application/json&quot;)&#xA;        Dim postResponse As System.Net.Http.HttpResponseMessage = client.PostAsync(baseUrl &amp; &quot;/invoices&quot;, requestContent).GetAwaiter().GetResult()&#xA;        responseBody = postResponse.Content.ReadAsStringAsync().GetAwaiter().GetResult()&#xA;        statusCode = CInt(postResponse.StatusCode)&#xA;        If Not postResponse.IsSuccessStatusCode Then Throw New InvalidOperationException(&quot;POST /invoices returned HTTP &quot; &amp; statusCode.ToString() &amp; &quot;.&quot;)&#xA;        duplicate = False&#xA;        succeeded = True&#xA;    End If&#xA;End Using" ContinueOnError="False">
+                          <ui:InvokeCode.Arguments>
+                            <scg:Dictionary x:TypeArguments="x:String, Argument">
+                              <InArgument x:TypeArguments="x:String" x:Key="apiBaseUrl">[in_ApiBaseUrl]</InArgument>
+                              <InArgument x:TypeArguments="x:String" x:Key="recordJson">[invoiceRecordJson]</InArgument>
+                              <InArgument x:TypeArguments="x:String" x:Key="fileName">[CurrentFile.Name]</InArgument>
+                              <OutArgument x:TypeArguments="x:String" x:Key="responseBody">[apiResponse]</OutArgument>
+                              <OutArgument x:TypeArguments="x:Int32" x:Key="statusCode">[apiStatusCode]</OutArgument>
+                              <OutArgument x:TypeArguments="x:Boolean" x:Key="duplicate">[duplicateExists]</OutArgument>
+                              <OutArgument x:TypeArguments="x:Boolean" x:Key="succeeded">[postSucceeded]</OutArgument>
+                            </scg:Dictionary>
+                          </ui:InvokeCode.Arguments>
+                        </ui:InvokeCode>
+                        <Assign DisplayName="Append invoice JSON result" sap2010:WorkflowViewState.IdRef="Assign_6">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[jsonBuilder]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[jsonBuilder &amp; If(isFirstRecord, String.Empty, ",") &amp; invoiceRecordJson]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                        <Assign DisplayName="Mark JSON record as added" sap2010:WorkflowViewState.IdRef="Assign_7">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:Boolean">[isFirstRecord]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:Boolean">[False]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                        <Assign DisplayName="Count successfully handled invoice" sap2010:WorkflowViewState.IdRef="Assign_8">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[filesProcessed]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[filesProcessed + If(postSucceeded, 1, 0)]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                        <ui:LogMessage DisplayName="Log invoice API result" Level="Info" Message="[$&quot;Invoice {CurrentFile.Name} handled by Flask with HTTP {apiStatusCode}; duplicate skipped: {duplicateExists}&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+                      </Sequence>
+                    </TryCatch.Try>
+                    <TryCatch.Catches>
+                      <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                        <ActivityAction x:TypeArguments="s:Exception">
+                          <ActivityAction.Argument>
+                            <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                          </ActivityAction.Argument>
+                          <Sequence DisplayName="Log invoice processing failure" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                            <ui:LogMessage DisplayName="Log invoice processing error" Level="Error" Message="[$&quot;Invoice {CurrentFile.Name} failed: {exception.ToString()}&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+                            <Assign DisplayName="Count failed invoice" sap2010:WorkflowViewState.IdRef="Assign_9">
+                              <Assign.To>
+                                <OutArgument x:TypeArguments="x:Int32">[failedFiles]</OutArgument>
+                              </Assign.To>
+                              <Assign.Value>
+                                <InArgument x:TypeArguments="x:Int32">[failedFiles + 1]</InArgument>
+                              </Assign.Value>
+                            </Assign>
+                          </Sequence>
+                        </ActivityAction>
+                      </Catch>
+                    </TryCatch.Catches>
+                  </TryCatch>
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEachFileX.Body>
+    </ui:ForEachFileX>
+    <Assign DisplayName="Close local JSON array" sap2010:WorkflowViewState.IdRef="Assign_10">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[jsonBuilder]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[jsonBuilder &amp; "]"]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:WriteTextFile File="{x:Null}" Output="{x:Null}" DisplayName="Write local invoice results JSON" FileName="[in_OutputJsonFile]" sap2010:WorkflowViewState.IdRef="WriteTextFile_1" Text="[jsonBuilder]" />
+    <Assign DisplayName="Return processed invoice count" sap2010:WorkflowViewState.IdRef="Assign_11">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Int32">[out_ProcessedCount]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Int32">[filesProcessed]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Return local JSON output path" sap2010:WorkflowViewState.IdRef="Assign_12">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_OutputJsonFile]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[in_OutputJsonFile]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log invoice extraction summary" Level="Info" Message="[$&quot;Handled {filesProcessed} invoice PDF(s); failed {failedFiles}; local JSON saved to {in_OutputJsonFile}&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_3" />
+  </Sequence>
+</Activity>

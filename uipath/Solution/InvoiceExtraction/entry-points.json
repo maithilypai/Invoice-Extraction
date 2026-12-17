@@ -1,0 +1,49 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "a8df83fb-94f6-40f7-8a0c-34e8dc1d30eb",
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "in_InputFolder": {
+            "type": "string",
+            "x-default-expression": "\"C:\\Bill-Invoice-Extraction\\server\\uploads\"",
+            "default": "C:\\Bill-Invoice-Extraction\\server\\uploads"
+          },
+          "in_PdfFilePath": {
+            "type": "string",
+            "x-default-expression": "\"\"",
+            "default": ""
+          },
+          "in_ApiBaseUrl": {
+            "type": "string",
+            "x-default-expression": "\"http://127.0.0.1:5000\"",
+            "default": "http://127.0.0.1:5000"
+          },
+          "in_OutputJsonFile": {
+            "type": "string",
+            "x-default-expression": "\"C:\\Bill-Invoice-Extraction\\uipath\\Solution\\InvoiceExtraction\\output\\invoice-results.json\"",
+            "default": "C:\\Bill-Invoice-Extraction\\uipath\\Solution\\InvoiceExtraction\\output\\invoice-results.json"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "out_ProcessedCount": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "out_OutputJsonFile": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

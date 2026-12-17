@@ -1,0 +1,57 @@
+{
+  "DisplayName": "Main",
+  "Tooltip": null,
+  "HelpLink": null,
+  "Color": null,
+  "OriginalIconFileName": null,
+  "Arguments": [
+    {
+      "Name": "in_InputFolder",
+      "DisplayName": "in_InputFolder",
+      "Category": null,
+      "Tooltip": null,
+      "Placeholder": "C:\\Bill-Invoice-Extraction\\server\\uploads",
+      "Widget": null,
+      "IsRequired": false,
+      "IsPrincipal": true,
+      "ArgumentType": 0,
+      "DataSourceItems": null
+    },
+    {
+      "Name": "in_OutputJsonFile",
+      "DisplayName": "in_OutputJsonFile",
+      "Category": null,
+      "Tooltip": null,
+      "Placeholder": "C:\\Bill-Invoice-Extraction\\uipath\\Solution\\InvoiceExtraction\\output\\invoice-results.json",
+      "Widget": null,
+      "IsRequired": false,
+      "IsPrincipal": true,
+      "ArgumentType": 0,
+      "DataSourceItems": null
+    },
+    {
+      "Name": "out_ProcessedCount",
+      "DisplayName": "out_ProcessedCount",
+      "Category": null,
+      "Tooltip": null,
+      "Placeholder": null,
+      "Widget": null,
+      "IsRequired": false,
+      "IsPrincipal": true,
+      "ArgumentType": 0,
+      "DataSourceItems": null
+    },
+    {
+      "Name": "out_OutputJsonFile",
+      "DisplayName": "out_OutputJsonFile",
+      "Category": null,
+      "Tooltip": null,
+      "Placeholder": null,
+      "Widget": null,
+      "IsRequired": false,
+      "IsPrincipal": true,
+      "ArgumentType": 0,
+      "DataSourceItems": null
+    }
+  ]
+}

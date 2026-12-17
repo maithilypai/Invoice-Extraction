@@ -1,0 +1,12 @@
+{
+  "DocVersion": "1.0.0",
+  "StudioMinVersion": "2025.04.0",
+  "SolutionId": "d4e971a8-4b1c-4af5-b615-24af8fee0431",
+  "Projects": [
+    {
+      "Type": "Process",
+      "ProjectRelativePath": "InvoiceExtraction/project.uiproj",
+      "Id": "8b1081ce-703e-418e-807a-40044dadee7d"
+    }
+  ]
+}

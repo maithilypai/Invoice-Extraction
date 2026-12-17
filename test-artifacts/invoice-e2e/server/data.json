@@ -1,0 +1,51 @@
+{
+  "invoices": [
+    {
+      "invoice_number": "",
+      "invoice_date": "",
+      "vendor_name": "ACME Supplies Ltd.",
+      "customer_name": "Example Customer",
+      "items": [
+        {
+          "item_name": "Widget A",
+          "quantity": 2.0,
+          "unit_price": 10.0,
+          "amount": 20.0
+        },
+        {
+          "item_name": "Service B",
+          "quantity": 1.0,
+          "unit_price": 15.0,
+          "amount": 15.0
+        }
+      ],
+      "subtotal": null,
+      "tax_amount": null,
+      "total_amount": null,
+      "file_name": "sample-invoice.pdf",
+      "file_path": "C:\\Bill-Invoice-Extraction\\test-artifacts\\invoice-e2e\\input\\sample-invoice.pdf",
+      "raw_ocr_text": "ACME Supplies Ltd.\n\nInvoice Number: INV-TEST-001\nInvoice Date: 12/17/2026\nVendor: ACME Supplies Ltd.\nCustomer: Example Customer\n\nDescription Qty Unit Price Amount\nWidget A 2 10.00 20.00\nService B 1 15.00 15.00\n\nSubtotal: 35.00\nTax: 3.50\nTotal: 38.50",
+      "extraction_method": "PDF Text",
+      "review_reasons": [
+        "invoice_number",
+        "invoice_date",
+        "subtotal",
+        "tax_amount",
+        "total_amount"
+      ],
+      "validation": {
+        "amounts_consistent": false,
+        "missing_or_uncertain_fields": [
+          "invoice_number",
+          "invoice_date",
+          "subtotal",
+          "tax_amount",
+          "total_amount"
+        ]
+      },
+      "status": "Needs Review",
+      "needs_review": true,
+      "id": "8c7db571-c527-41f7-a769-5c7e4eabc57a"
+    }
+  ]
+}

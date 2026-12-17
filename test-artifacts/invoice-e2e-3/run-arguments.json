@@ -1,0 +1,6 @@
+{
+    "in_InputFolder":  "C:\\Bill-Invoice-Extraction\\test-artifacts\\invoice-e2e-3\\input",
+    "in_PdfFilePath":  "C:\\Bill-Invoice-Extraction\\test-artifacts\\invoice-e2e-3\\input\\sample-invoice.pdf",
+    "in_ApiBaseUrl":  "http://127.0.0.1:5002",
+    "in_OutputJsonFile":  "C:\\Bill-Invoice-Extraction\\test-artifacts\\invoice-e2e-3\\output\\invoice-results.json"
+}

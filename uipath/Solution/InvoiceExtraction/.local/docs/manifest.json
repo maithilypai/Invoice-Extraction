@@ -1,0 +1,6 @@
+{
+  "UiPath.DocumentProcessing.Contracts": "2.6.0",
+  "UiPath.OCR.Activities": "4.7.0",
+  "UiPath.PDF.Activities": "4.7.1",
+  "UiPath.System.Activities": "26.12.0"
+}
