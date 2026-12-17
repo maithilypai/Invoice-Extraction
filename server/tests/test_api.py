@@ -91,6 +91,21 @@ class InvoiceApiTests(unittest.TestCase):
         self.assertEqual(status.status_code, 200)
         self.assertEqual(status.get_json()["status"], "Processing")
 
+    def test_upload_preflight_allows_configured_frontend_origin(self) -> None:
+        response = self.client.options(
+            "/api/upload",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.headers.get("Access-Control-Allow-Origin"),
+            "http://localhost:5173",
+        )
+        self.assertIn("POST", response.headers.get("Access-Control-Allow-Methods", ""))
+
     def test_invalid_pdf_fails_without_fabricating_an_invoice(self) -> None:
         job = self.upload_pdf()
         invoice_app._run_automation(job["job_id"])

@@ -30,11 +30,11 @@ load_dotenv(BASE_DIR / ".env")
 
 app = Flask(__name__)
 allowed_origins = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.environ.get(
         "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
     ).split(",")
-    if origin.strip()
+    if origin.strip().rstrip("/")
 ]
 CORS(app, resources={r"/*": {"origins": allowed_origins}})
 

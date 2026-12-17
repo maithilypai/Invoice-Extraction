@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 # Load the .env file from the server folder
 BASE_DIR = Path(__file__).resolve().parent
+CA_CERT_PATH = BASE_DIR / "ca.pem"
 load_dotenv(BASE_DIR / ".env", override=False)
 
 _engine: Engine | None = None
@@ -26,6 +27,9 @@ def get_engine() -> Engine:
             "DATABASE_URL is not configured in server/.env"
         )
 
+    if url.startswith("mysql://"):
+        url = f"mysql+pymysql://{url[len('mysql://'):]}"
+
     if url.startswith("sqlite:") and os.environ.get("APP_ENV") != "test":
         raise RuntimeError("SQLite is restricted to tests")
 
@@ -37,7 +41,23 @@ def get_engine() -> Engine:
             if _engine is not None:
                 _engine.dispose()
 
-            _engine = create_engine(url, pool_pre_ping=True)
+            if url.startswith("mysql+pymysql://"):
+                if not CA_CERT_PATH.is_file():
+                    raise RuntimeError(
+                        f"MySQL CA certificate is missing: {CA_CERT_PATH}"
+                    )
+                _engine = create_engine(
+                    url,
+                    pool_pre_ping=True,
+                    connect_args={
+                        "ssl": {
+                            "ca": str(CA_CERT_PATH),
+                            "check_hostname": True,
+                        }
+                    },
+                )
+            else:
+                _engine = create_engine(url, pool_pre_ping=True)
             _engine_url = url
 
         return _engine

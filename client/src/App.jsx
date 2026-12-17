@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000/api').replace(/\/$/, '')
+const configuredApiBase = (import.meta.env.VITE_API_BASE_URL
+  || (import.meta.env.PROD
+    ? 'https://invoice-extraction-backend-ak7x.onrender.com/api'
+    : 'http://127.0.0.1:5000/api')).replace(/\/+$/, '')
+const API_BASE = /\/api$/i.test(configuredApiBase) ? configuredApiBase : `${configuredApiBase}/api`
 const PAGE_SIZE = 8
 const REPORT_MONTHS = (() => {
   const now = new Date()
@@ -310,7 +314,10 @@ function App() {
     }
     xhr.onerror = () => {
       setUploadBusy(false)
-      setNotice({ type: 'error', text: 'Upload failed. Check the Flask server connection and retry.' })
+      setNotice({
+        type: 'error',
+        text: `Could not reach ${API_BASE}. Check the deployed API URL and allow this website in the Flask CORS settings.`,
+      })
     }
     xhr.send(formData)
   }

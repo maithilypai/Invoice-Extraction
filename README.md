@@ -34,6 +34,7 @@ mysql+pymysql://<user>:<url-encoded-password>@127.0.0.1:3306/invoice_extraction?
 ```
 
 URL-encode reserved characters in the password. `server\.gitignore` excludes `.env`.
+For Aiven, place its CA certificate at `server\ca.pem`; the Flask engine passes it to PyMySQL and verifies the server certificate and hostname. The same file is present in the Docker image, while credentials remain environment variables.
 
 ## Install Python and OCR Dependencies
 
@@ -74,6 +75,19 @@ npm run dev
 ```
 
 Open the localhost URL printed by Vite. Flask listens at `http://127.0.0.1:5000`; check database readiness at `http://127.0.0.1:5000/api/health`.
+
+## Render Docker Deployment
+
+The backend Dockerfile installs Tesseract with English language data and starts Flask through Gunicorn on Render's `$PORT`. The Docker build context is `server`; `.dockerignore` excludes `.env`, uploads, JSON invoice data, local virtual environments, and private key files while including `ca.pem`.
+
+To build and run locally with Docker:
+
+```powershell
+docker build -t invoice-extraction .\server
+docker run --rm -p 10000:10000 --env-file .\server\.env invoice-extraction
+```
+
+On Render, create a Docker web service with `server` as its root directory. Set `DATABASE_URL` to the Aiven MySQL URL (the backend accepts `mysql://` and converts it to the PyMySQL driver) and set `CORS_ORIGINS` to the exact public Vercel origin, for example `https://your-project.vercel.app`. Add each custom or preview origin explicitly; do not use `*`. Render supplies the listening `PORT`; the image sets `TESSERACT_CMD=/usr/bin/tesseract` and includes `ca.pem` for verified Aiven TLS. In Vercel, set `VITE_API_BASE_URL=https://invoice-extraction-backend-ak7x.onrender.com/api` and redeploy after changing it. Do not upload `.env` or database credentials as image files. The container filesystem is ephemeral; configure a persistent Render disk at `/app/uploads` if uploaded source documents must survive restarts and deployments.
 
 ## API
 
