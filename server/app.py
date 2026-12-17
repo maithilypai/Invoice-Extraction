@@ -36,7 +36,22 @@ allowed_origins = [
     ).split(",")
     if origin.strip().rstrip("/")
 ]
-CORS(app, resources={r"/*": {"origins": allowed_origins}})
+CORS(
+    app,
+    resources={
+        r"/*": {
+            "origins": allowed_origins,
+            "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            "allow_headers": [
+                "Content-Type",
+                "Authorization",
+                "X-Extraction-Secret",
+                "X-Automation-Secret",
+            ],
+            "max_age": 600,
+        }
+    },
+)
 
 UPLOAD_FOLDER = BASE_DIR / "uploads"
 DATA_FILE = BASE_DIR / "data.json"
@@ -729,6 +744,11 @@ def database_configuration_error(error: RuntimeError) -> tuple[Any, int]:
 @app.route("/")
 def home() -> Any:
     return jsonify({"message": "Invoice Extraction Server Running"})
+
+
+@app.get("/health")
+def basic_health() -> tuple[Any, int]:
+    return jsonify({"status": "ok", "service": "invoice-extraction-backend"}), 200
 
 
 @app.get("/api/health")
